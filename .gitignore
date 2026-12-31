@@ -1,0 +1,7 @@
+# Made by Setup on each PC
+.venv/
+runtime/
+data/
+setup/last-result.txt
+__pycache__/
+*.pyc
