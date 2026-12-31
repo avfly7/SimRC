@@ -348,11 +348,35 @@ class Bridge:
                                 f"{out[0]:.4f},{out[1]:.4f},{out[2]:.4f},{out[3]:.4f},{buttons}\n")
 
     # --- virtual controller -------------------------------------------------
-    def open_pad(self):
+    def open_pad(self, tries=3):
+        import gc
         import vgamepad  # creates the connection to ViGEmBus on import
-        self.pad = vgamepad.VX360Gamepad()
+        from vgamepad.win import virtual_gamepad as vg
+        from vgamepad.win import vigem_client as vcli
+        for attempt in range(1, tries + 1):
+            try:
+                self.pad = vgamepad.VX360Gamepad()
+                break
+            except Exception as exc:  # noqa: BLE001
+                if attempt == tries:
+                    raise
+                reason = str(exc)
+            # Sometimes the driver doesn't confirm a new controller in time
+            # (TARGET_NOT_PLUGGED_IN) and leaves it half-made on the bus. Out here
+            # the failed controller has no references left, so let it remove itself
+            # while the old driver connection is still open, then close that
+            # connection (the driver drops anything it still owns) and open a new one.
+            gc.collect()
+            log.info("Virtual controller not ready (try %d of %d): %s. Reconnecting to the driver and trying again",
+                     attempt, tries, reason)
+            old = vg.VBUS._busp
+            vcli.vigem_disconnect(old)
+            vcli.vigem_free(old)
+            time.sleep(1.0)
+            vg.VBUS._busp = vcli.vigem_alloc()
+            vg.check_err(vcli.vigem_connect(vg.VBUS._busp))
         self.send_safe()
-        log.info("Virtual Xbox 360 controller created")
+        log.info("Virtual Xbox 360 controller created" + (f" (try {attempt})" if attempt > 1 else ""))
 
     def send(self, lx, ly, rx, ry, buttons=0):
         report = self.pad.report
@@ -593,7 +617,7 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         log.info("Virtual controller could not be created: %s", exc)
         print(f" The virtual Xbox controller could not be created: {exc}")
-        print(" Check that the ViGEm Bus Driver is installed and running.")
+        print(" Close this window and start it again. Still failing? Check the ViGEm Bus Driver is installed.")
         input(" Press Enter to close.")
         return 1
 

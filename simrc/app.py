@@ -774,7 +774,7 @@ class App:
         head, sub, col = {
             "waiting": ("Waiting for the remote.", "Switch it on and plug its USB cable into the PC.", C["amber"]),
             "lost": ("Signal lost.", "Throttle is held at zero and the sticks are centred until it comes back.", C["red"]),
-            "error": ("Virtual controller not available.", "Check that the ViGEm Bus Driver is installed, then reopen the app.", C["red"]),
+            "error": ("Virtual controller not available.", "Quit and reopen SimRC. Still failing? Check the ViGEm Bus Driver.", C["red"]),
         }[view]
         cv.itemconfigure(self.overlay, image=self.overlays[view], state="normal")
         cv.itemconfigure(self.overlay_head, text=head, fill=col, state="normal")
