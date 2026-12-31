@@ -114,7 +114,8 @@ if ($pythonOk) {
     $env:UV_PYTHON_PREFERENCE = 'only-managed'
     $env:UV_NO_CONFIG = '1'
     Say '  Getting Python 3.14...'
-    & $uv venv $Venv --python 3.14 --quiet
+    # --clear replaces a broken copy, for example after the SimRC folder was moved.
+    & $uv venv $Venv --python 3.14 --clear --quiet
     if ($LASTEXITCODE -ne 0) { Stop-Setup 'Python could not be set up.' }
     Say '  Getting the four libraries SimRC uses (pinned versions, fingerprints checked)...'
     & $uv pip install --python $Python --require-hashes -r (Join-Path $Root 'requirements.txt') --quiet
@@ -266,10 +267,21 @@ if (-not $profiles) {
 Title 7 'Desktop shortcut'
 $desktop = [Environment]::GetFolderPath('Desktop')
 $lnk = Join-Path $desktop 'SimRC.lnk'
+$shell = New-Object -ComObject WScript.Shell
+$make = $false
 if (Test-Path $lnk) {
-    Good 'A SimRC shortcut is already on your desktop.'
-} elseif (Ask 'Add a SimRC shortcut to your desktop?') {
-    $shell = New-Object -ComObject WScript.Shell
+    $old = $shell.CreateShortcut($lnk)
+    if ($old.TargetPath -eq $PythonW) {
+        Good 'A SimRC shortcut is already on your desktop.'
+    } else {
+        Warn 'The SimRC shortcut on your desktop opens SimRC from another folder'
+        Warn '(for example where this folder used to be).'
+        $make = Ask 'Point it at this folder instead?'
+    }
+} else {
+    $make = Ask 'Add a SimRC shortcut to your desktop?'
+}
+if ($make) {
     $s = $shell.CreateShortcut($lnk)
     $s.TargetPath = $PythonW
     $s.Arguments = "`"$(Join-Path $Root 'simrc\app.py')`" --launch-liftoff"
@@ -277,7 +289,7 @@ if (Test-Path $lnk) {
     $s.IconLocation = (Join-Path $Root 'simrc\assets\icon.ico') + ',0'
     $s.Description = 'Opens SimRC, then Liftoff'
     $s.Save()
-    Good 'Shortcut added.'
+    Good 'Shortcut ready.'
 }
 
 Write-Host ''

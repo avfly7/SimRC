@@ -86,6 +86,7 @@ Changes save as you make them. Closing the window keeps SimRC running in the tra
 - **The remote turns itself back on.** That's normal while it's plugged into the PC, because USB powers it.
 - **The signal drops.** SimRC centres the sticks and sets the throttle to zero, then reconnects by itself as soon as the remote answers again.
 - **Liftoff sees two controllers, or none.** Turn off Steam Input for Liftoff: in Steam, right-click Liftoff > Properties > Controller > Disable Steam Input.
+- **SimRC stopped starting after you moved its folder.** Run Setup again. It rebuilds SimRC's Python for the new place and offers to point your desktop shortcut there. Nothing else changes.
 - **"Liftoff closed while starting".** Click **Launch Liftoff** to try again.
 - **The window is taller than the screen.** This can happen on a 1080p screen with Windows display scaling at 175% or more. Lower the scaling to 150% in Settings > System > Display while you use SimRC.
 - **SimRC shows an error and closes.** The details are in `data\logs\bridge.log`. Please include that file when you report the problem.
